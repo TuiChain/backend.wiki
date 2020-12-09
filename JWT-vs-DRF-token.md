@@ -1,49 +1,51 @@
-**As principais diferenças entre os tokens DRF e JWT:**
+# Main differences between DRF e JWT tokens
 
 ## DRF token
-* Um token para todas as sessões
-* Não tem duração pré-definida, não expira enquanto autenticado
+* One token for all sessions
+* No timestamp on the token
 
 ## JWT token
-* Um token por sessão
-* Cada token possui um tempo par expirar
+* One token per session
+* Expiry timestamp on each token
 
-**Maneira como autenticam utilizador**
+# How they authenticate the user
 
 ## DRF token
-1. Acesso à base de dados para ter acesso ao utilizador associado ao token
-2. O estado do utilizador é verificado
-3. Autenticar o utilizador
+1. Database access to fetch the user associated with the token
+2. Verify user's status
+3. Authenticate the user
 
 ## JWT token
-1. Descodificar o token (obter o payload)
-2. Verificar se o token já expirou
-3. Acesso à base de dados para ter acesso ao utilizador associado ao id contido no payload
-4. Verificar o estado do utilizador
-5. Autenticar o utilizador
+1. Decode token (get payload)
+2. Verify token timestamp (expiry)
+3. Database access to fetch the user associated with the id in the payload
+4. Verify user's status
+5. Authenticate the user
+
 
 # Pros
 ## DRF token
-* Permite forçar o logout substituindo o token do utilizador na base de dados (p.e. mudança de password)
+* Allows forced-logout by replacing the token in the database (ex: password change)
 ## JWT token
-* Token tem um tempo de vida
-* Não há correspondência na base de dados se o token não for válido
+* Token with an expiration time
+* No database hit unless the token is valid
+
 
 # Cons
 ## DRF token
-* Há correspondência em todos os requests 
-* Um token para todas as sessões
+* Database hit on all requests
+* Single token for all sessions
 ## JWT token
-* Não permite saber sobre tokens anteriores a não ser que sejam guardados numa base de dados
-* Uma vez que o token seja validado, qualquer um que o tenha pode fazer requests
-* Especificações são abertas a interpretação, não há consenso em como fazer refresh
+* Unable to recall the token without tracking it in the database
+* Once the token is issued, anyone with the token can make requests
+* Specs are open to interpretations, no consensus on how to do refresh
 
-Através de alguma pesquisa sobre estes dois tipos de realização da autenticação do utilizador, estarão presentes algumas conclusões sobre a diferença entre eles.
+Through some research about these to ways of authentication, next are going to be present som conclusion about the differences between them 
 
-* DRF token aparenta ser mais lento que o JWT uma vez que, em todos os requests que um utilizador faça, irá sempre haver correspondência na base de dados.
+* DRF token seems to be slower than the JWT since, in user requests, there is always going to be a hit in the database.
 
-* JWT não permite saber os tokens que foram utilizados anteriormente a não ser que seja registado numa base de dados. 
+* Through JWT it's not possible to know previous tokens used unless they are saved in a database. 
 
-* (JWT) Num caso hipotético em que um utilizador 1 obtiver um token que um utilizador 2 estiver a utilizar, esse utilizador 1 pode fazer requests fazendo-se passar pelo utilizador 2. No entanto, ao contrário do DRF token, JWT é regido por sessões o que significa que a partir de um certo tempo, o token deixa de estar ativo e é necessário renovar esse mesmo token, melhorando assim a forma de autenticação. 
+* (JWT) if a user 1 has a token that user 2 is using, that user 1 can make requests and impersonate the user 2. However, unlike DRF, JWT tokens are ruled by sessions, which means, after a certain time, the tokens stops being active and it's necessary to renew that token improving the method of authentication 
 
-* O DRF token é mais fácil e mais lógico de programar e também deixa menos espaço a interpretações e a erros de programação
+* The DRF token is easier and more logical to program and leaves less space to interpretations and programing flaws or errors.
